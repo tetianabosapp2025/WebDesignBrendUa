@@ -6,13 +6,13 @@
   const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
   const CATEGORIES = { tshirts: 'Футболки', shirts: 'Сорочки та блузи', sweaters: 'Светри', hoodies: 'Світшоти та худі', pants: 'Штани', outerwear: 'Верхній одяг' };
   const P = (id, name, category, color, material, price, file, description, extra) =>
-    Object.assign({ brand: 'БрендUa', id: id, name: name, category: category, color: color, material: material, price: price, image: 'assets/images/' + file, description: description }, extra);
+    Object.assign({ brand: 'БрендUa', id: id, name: name, category: category, color: color, material: material, price: price, sizes: SIZES.slice(), image: 'assets/images/' + file, description: description }, extra);
   /* УВАГА: ціни, кольори, матеріали й описи нових товарів — заглушки за назвами файлів. Виправте їх тут. */
   const PRODUCTS = [
-    P('tshirt', 'Футболка базова', 'tshirts', 'Молочний', 'Бавовна', 790, 'футболка-мол.webp', 'Базова футболка прямого крою з щільної бавовни — основа щоденного гардероба.', { sku: 'UA-TS-2026-W', images: ['assets/images/футболка-мол.webp', 'assets/images/відгук2.webp'], details: ['Склад: 95% бавовна, 5% еластан', 'Щільність тканини: 220 г/м²', 'Прання у делікатному режимі при температурі не вище 30°C'] }),
-    P('hoodie', 'Худі вільного крою', 'hoodies', 'Сірий', 'Утеплений', 1890, 'худі-сіре.webp', 'Утеплене худі вільного крою для прохолодних днів.'),
-    P('cargo', 'Штани карго', 'pants', 'Чорний', 'Льон', 1850, 'штани-чорні.webp', 'Льняні штани карго для щоденного носіння.'),
-    P('sweatshirt', 'Світшот класичний', 'hoodies', 'Бежевий', 'Бавовна', 1290, 'світшот-беж.webp', 'Класичний бавовняний світшот на кожен день.'),
+    P('tshirt', 'Футболка базова', 'tshirts', 'Молочний', 'Бавовна', 790, 'футболка-мол.webp', 'Базова футболка прямого крою з щільної бавовни — основа щоденного гардероба.', { sizes: ['XS', 'S', 'M', 'L'], sku: 'UA-TS-2026-W', images: ['assets/images/футболка-мол.webp', 'assets/images/відгук2.webp'], details: ['Склад: 95% бавовна, 5% еластан', 'Щільність тканини: 220 г/м²', 'Прання у делікатному режимі при температурі не вище 30°C'] }),
+    P('hoodie', 'Худі вільного крою', 'hoodies', 'Сірий', 'Утеплений', 1890, 'худі-сіре.webp', 'Утеплене худі вільного крою для прохолодних днів.', { sizes: ['S', 'M', 'L', 'XL'] }),
+    P('cargo', 'Штани карго', 'pants', 'Чорний', 'Льон', 1850, 'штани-чорні.webp', 'Льняні штани карго для щоденного носіння.', { sizes: ['M', 'L', 'XL'] }),
+    P('sweatshirt', 'Світшот класичний', 'hoodies', 'Бежевий', 'Бавовна', 1290, 'світшот-беж.webp', 'Класичний бавовняний світшот на кожен день.', { sizes: ['S', 'M', 'L', 'XL'] }),
     P('tee-black', 'Футболка чорна', 'tshirts', 'Чорний', '', 790, 'чорнафутбол.png', 'Чорна футболка на щодень.', { group: 'tee' }),
     P('tee-white', 'Футболка біла', 'tshirts', 'Білий', '', 790, 'футболкабіламала.png', 'Біла футболка на щодень.', { group: 'tee' }),
     P('tee-milk', 'Футболка молочна', 'tshirts', 'Молочний', '', 790, 'молочнафутболка.png', 'Молочна футболка на щодень.', { group: 'tee', bestseller: true }),
@@ -90,10 +90,19 @@
   function dec(id) { const l = pick(id); if (l) setQty(id, l.size, l.qty - 1); }
 
   /* ---------- Обране ---------- */
-  const isFav = (id) => load(FAV_KEY).includes(id);
+  const favorites = () => load(FAV_KEY).filter(id => product(id));
+  const favCount = () => favorites().length;
+  const isFav = (id) => favorites().includes(id);
+  function syncFavorites() {
+    const n = favCount();
+    document.querySelectorAll('.fav-count').forEach(b => { b.textContent = n; });
+    document.querySelectorAll('a[data-favorites-link]').forEach(a => a.setAttribute('aria-label', 'Обране, товарів: ' + n));
+  }
   function toggleFav(id) {
     const f = load(FAV_KEY);
     save(FAV_KEY, f.includes(id) ? f.filter((x) => x !== id) : f.concat(id));
+    syncFavorites();
+    window.dispatchEvent(new Event('favorites:change'));
   }
 
   /* ---------- Повідомлення «додано в кошик» ---------- */
@@ -158,6 +167,7 @@
   /* ---------- Шапка й футер для внутрішніх сторінок ---------- */
   function layout(active) {
     const nav = (href, label, key, cls) => '<a href="' + href + '" class="' + (cls || '') + (key === active ? ' text-blue-600' : ' text-gray-700') + ' hover:text-blue-600 font-medium transition"' + (key === active ? ' aria-current="page"' : '') + '>' + label + '</a>';
+    const favBadge = '<span class="fav-count fav-mini-badge">0</span>';
     const badge = '<span class="cart-count absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full px-1.5 py-0.5 font-bold">0</span>';
     const search = (id) => '<form action="catalog.html" method="GET" class="flex items-center gap-2"><label for="' + id + '" class="sr-only">Пошук товарів</label><input id="' + id + '" name="q" type="text" placeholder="Пошук товарів..." class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"><button type="submit" aria-label="Шукати" class="!bg-brand-deep !text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:!bg-brand-deep-hover transition"><i class="fas fa-search"></i></button></form>';
     const head = document.getElementById('site-header');
@@ -174,10 +184,11 @@
         '<div id="search-field" class="hidden absolute right-0 top-full mt-3 w-72 bg-white p-2.5 rounded-xl shadow-xl border border-gray-200 z-50">' + search('header-search') + '</div></div>' +
         '<button class="theme-toggle" type="button" aria-label="Увімкнути темну тему" aria-pressed="false" title="Темна тема"><i class="fas fa-moon" aria-hidden="true"></i></button>' +
         '<a href="profile.html" aria-label="Особистий кабінет" class="hidden sm:block text-gray-600 hover:text-blue-600 transition"><i class="fas fa-user"></i></a>' +
+        '<a href="favorites.html" data-favorites-link aria-label="Обране" class="fav-header-link text-gray-600 hover:text-red-500 transition relative"><i class="far fa-heart text-lg" aria-hidden="true"></i>' + favBadge + '</a>' +
         '<a href="cart.html" aria-label="Кошик покупок" class="text-gray-600 hover:text-blue-600 transition relative"><i class="fas fa-shopping-bag text-lg"></i>' + badge + '</a>' +
         '<button id="menu-btn" type="button" class="md:hidden bg-transparent !text-gray-700 hover:!text-blue-600 p-2 rounded-lg border-none" aria-label="Відкрити або закрити меню" aria-expanded="false" aria-controls="mobile-menu"><i class="fas fa-bars text-2xl"></i></button></div></div>' +
         '<div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-6 space-y-3">' + search('mobile-search') +
-        '<nav class="flex flex-col gap-2" aria-label="Мобільне меню">' + nav('index.html', 'Головна', 'home', 'py-1') + nav('catalog.html', 'Каталог', 'catalog', 'py-1') + nav('about.html', 'Про нас', 'about', 'py-1') + nav('contacts.html', 'Контакти', 'contacts', 'py-1') + nav('profile.html', 'Особистий кабінет', 'profile', 'py-1') + '</nav></div></header>' +
+        '<nav class="flex flex-col gap-2" aria-label="Мобільне меню">' + nav('index.html', 'Головна', 'home', 'py-1') + nav('catalog.html', 'Каталог', 'catalog', 'py-1') + nav('about.html', 'Про нас', 'about', 'py-1') + nav('contacts.html', 'Контакти', 'contacts', 'py-1') + nav('profile.html', 'Особистий кабінет', 'profile', 'py-1') + nav('favorites.html', 'Обране ♥', 'favorites', 'py-1') + '</nav></div></header>' +
         '<p id="cart-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></p>';
       if (window.BrendTheme) window.BrendTheme.refresh();
       const mBtn = document.getElementById('menu-btn'), mMenu = document.getElementById('mobile-menu');
@@ -196,17 +207,21 @@
       foot.innerHTML = '<footer class="bg-gray-900 text-gray-300 pt-12 pb-8 border-t border-gray-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' +
         '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8"><div class="space-y-3"><a href="index.html" aria-label="Головна сторінка"><img src="assets/images/logo.svg" alt="Логотип БрендUa" loading="lazy" class="h-12 w-auto brightness-0 invert"></a><p class="text-sm text-gray-400 leading-relaxed">Український одяг на щодень.<br>Створено для твого комфорту.</p></div>' +
         '<div><h2 class="text-white font-semibold text-base mb-3">Каталог</h2><ul class="space-y-2 text-sm">' + Object.keys(CATEGORIES).map((k) => l('catalog.html?cat=' + k, CATEGORIES[k])).join('') + '</ul></div>' +
-        '<div><h2 class="text-white font-semibold text-base mb-3">Допомога покупцю</h2><ul class="space-y-2 text-sm">' + l('delivery.html', 'Доставка й оплата') + l('contacts.html', 'Контакти') + '</ul></div>' +
+        '<div><h2 class="text-white font-semibold text-base mb-3">Допомога покупцю</h2><ul class="space-y-2 text-sm">' + l('delivery.html', 'Доставка й оплата') + l('favorites.html', 'Обране') + l('contacts.html', 'Контакти') + '</ul></div>' +
         '<div><h2 class="text-white font-semibold text-base mb-3">Зв\'язок із нами</h2><ul class="space-y-2 text-sm text-gray-400"><li>Пн–Пт: 09:00–18:00</li></ul></div></div>' +
         '<div class="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4"><p>&copy; 2026 БрендUa. Всі права захищені.</p><div class="flex gap-x-6"><a href="about.html" class="hover:text-white transition">Політика конфіденційності</a><a href="about.html" class="hover:text-white transition">Публічна оферта</a></div></div></div></footer>';
     }
   }
 
-  window.addEventListener('storage', (e) => { if (e.key === CART_KEY) { sync(false); window.dispatchEvent(new Event('cart:change')); } });
+  window.addEventListener('storage', (e) => {
+    if (e.key === CART_KEY) { sync(false); window.dispatchEvent(new Event('cart:change')); }
+    if (e.key === FAV_KEY) { syncFavorites(); window.dispatchEvent(new Event('favorites:change')); }
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const page = document.body.dataset.page;
     if (page) layout(page);
     sync(false);
+    syncFavorites();
 
     // Спільна кнопка «Повернутися нагору» для всіх сторінок.
     const backToTop = document.createElement('button');
@@ -237,5 +252,5 @@ document.head.appendChild(faviconLink);
 
 
   
-  window.Shop = { PRODUCTS: PRODUCTS, CATEGORIES: CATEGORIES, BRANDS: BRANDS, SIZES: SIZES, product: product, meta: meta, price: price, cart: cart, count: count, total: total, qtyOf: qtyOf, add: add, setQty: setQty, setSize: setSize, clear: clear, inc: inc, dec: dec, isFav: isFav, toggleFav: toggleFav, cardHTML: cardHTML, bindCards: bindCards };
+  window.Shop = { PRODUCTS: PRODUCTS, CATEGORIES: CATEGORIES, BRANDS: BRANDS, SIZES: SIZES, product: product, meta: meta, price: price, cart: cart, count: count, total: total, qtyOf: qtyOf, add: add, setQty: setQty, setSize: setSize, clear: clear, inc: inc, dec: dec, isFav: isFav, toggleFav: toggleFav, favorites: favorites, favCount: favCount, cardHTML: cardHTML, bindCards: bindCards };
 })();

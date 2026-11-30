@@ -57,6 +57,7 @@
 
             <button class="theme-toggle" type="button" aria-label="Увімкнути темну тему" aria-pressed="false" title="Темна тема"><i class="fas fa-moon" aria-hidden="true"></i></button>
             <a href="profile.html" aria-label="Особистий кабінет" class="icon-link"><i class="fas fa-user"></i> <span class="action-text">Особистий кабінет</span></a>
+            <a href="favorites.html" data-favorites-link aria-label="Обране" class="fav-header-link icon-link"><i class="far fa-heart" aria-hidden="true"></i><span class="fav-count fav-mini-badge">0</span><span class="action-text">Обране</span></a>
             <a href="cart.html" aria-label="Кошик" class="cart-link"><i class="fas fa-shopping-bag"></i> <span class="cart-badge cart-count">0</span> <span class="action-text">Кошик</span></a>
         </div>
 
@@ -88,6 +89,7 @@
                 <h3>Допомога покупцю</h3>
                 <ul>
                     <li><a href="delivery.html">Доставка й оплата</a></li>
+                    <li><a href="favorites.html">Обране</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -164,7 +166,7 @@
             document.querySelector('meta[name="description"]').content = p.description;
             const images = p.images || [p.image];
             const group = p.group ? Shop.PRODUCTS.filter(x => x.group === p.group) : [p];
-            const details = [p.brand && 'Бренд: ' + p.brand, p.color && 'Колір: ' + p.color, p.material && 'Матеріал: ' + p.material].concat(p.details || [], 'Зроблено в Україні на власному виробництві БрендUa').filter(Boolean);
+            const details = [p.brand && 'Бренд: ' + p.brand, p.color && 'Колір: ' + p.color, p.material && 'Матеріал: ' + p.material].concat(p.details || (p.material ? ['Догляд: дотримуйтесь позначок на етикетці виробу'] : ['Склад і спосіб догляду уточнюйте за етикеткою виробу']), 'Зроблено в Україні на власному виробництві БрендUa').filter(Boolean);
             const related = Shop.PRODUCTS.filter(x => x.id !== p.id).sort((x, y) => (y.category === p.category) - (x.category === p.category)).slice(0, 4);
             const stepBtn = 'w-10 h-10 rounded-full bg-white text-gray-800 font-bold shadow-sm hover:bg-gray-100 transition flex items-center justify-center cursor-pointer';
 
@@ -203,6 +205,16 @@
                             </div>
                             <div class="grid grid-cols-5 gap-2" id="size-selector" role="group" aria-labelledby="size-label"></div>
                             <p id="size-error" role="alert" class="text-sm text-red-600 mt-2"></p>
+                            <details class="feature-size-guide mt-4">
+                                <summary>Таблиця розмірів (орієнтовна)</summary>
+                                <div class="feature-table-wrap">
+                                  <table class="feature-size-table"><caption>Орієнтовні обхвати тіла у сантиметрах</caption>
+                                    <thead><tr><th scope="col">Розмір</th><th scope="col">Груди, см</th><th scope="col">Талія, см</th></tr></thead>
+                                    <tbody><tr><th scope="row">XS</th><td>80–84</td><td>60–64</td></tr><tr><th scope="row">S</th><td>84–90</td><td>64–70</td></tr><tr><th scope="row">M</th><td>90–96</td><td>70–76</td></tr><tr><th scope="row">L</th><td>96–104</td><td>76–84</td></tr><tr><th scope="row">XL</th><td>104–112</td><td>84–92</td></tr></tbody>
+                                  </table>
+                                  <p class="text-xs text-gray-500 mt-2">Це орієнтовна таблиця, не точні заміри виробу. Для персональної рекомендації скористайтеся Fit Confidence.</p>
+                                </div>
+                            </details>
                         </div>
                         <div class="flex items-center space-x-4 mb-8">
                             <div class="flex items-center border border-gray-300 rounded-full p-1 bg-gray-50">
@@ -221,9 +233,22 @@
                 </div>
             </div>
             <div class="mt-12 bg-white p-6 sm:p-10 rounded-3xl border border-gray-200 shadow-sm">
-                <h2 class="text-2xl font-bold text-gray-900 mb-4">Деталі та догляд</h2>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">Склад та догляд</h2>
                 <ul class="list-disc list-inside space-y-2 text-gray-600 text-sm">${details.map(d => `<li>${d}</li>`).join('')}</ul>
             </div>
+            <section class="mt-12 bg-white p-6 sm:p-10 rounded-3xl border border-gray-200 shadow-sm" aria-labelledby="reviews-title">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><h2 id="reviews-title" class="text-2xl font-bold text-gray-900">Відгуки про товар</h2><span id="review-count" class="text-sm text-gray-500"></span></div>
+                <div id="reviews-list" class="space-y-3 mb-6" aria-live="polite"></div>
+                <form id="review-form" class="feature-review-form" novalidate>
+                    <h3 class="font-bold text-gray-900 mb-3">Залишити відгук</h3>
+                    <div class="feature-form-row"><label for="review-name">Ім'я <input id="review-name" name="name" maxlength="50" required placeholder="Ваше ім'я"></label>
+                    <label for="review-rating">Оцінка <select id="review-rating" name="rating" required><option value="5">5 — відмінно</option><option value="4">4 — добре</option><option value="3">3 — задовільно</option><option value="2">2 — посередньо</option><option value="1">1 — погано</option></select></label></div>
+                    <label for="review-text">Ваш відгук <textarea id="review-text" name="text" maxlength="500" rows="3" required placeholder="Поділіться враженнями про товар"></textarea></label>
+                    <p id="review-error" role="alert" class="text-sm text-red-600"></p>
+                    <button type="submit" class="!bg-[#1b2a47] !text-white px-6 py-2.5 rounded-full font-medium">Опублікувати відгук</button>
+                    <p class="text-xs text-gray-500 mt-3">У навчальній версії відгуки зберігаються лише у цьому браузері.</p>
+                </form>
+            </section>
             <section class="mt-12" aria-labelledby="related-title">
                 <h2 id="related-title" class="text-2xl font-bold text-gray-900 mb-6">Вам також може сподобатися</h2>
                 <ul id="related" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${related.map(Shop.cardHTML).join('')}</ul>
@@ -258,6 +283,37 @@
             });
             paintSizes(); paintFav();
             Shop.bindCards(document.getElementById('related'));
+            // Відгуки навчального магазину зберігаються локально окремо для кожного товару.
+            const reviewsKey = 'brendua_reviews_v1_' + p.id;
+            const reviewList = document.getElementById('reviews-list');
+            const reviewForm = document.getElementById('review-form');
+            const escapeHTML = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            function getReviews() {
+                try { const val = JSON.parse(localStorage.getItem(reviewsKey)); return Array.isArray(val) ? val : []; }
+                catch (_) { return []; }
+            }
+            function renderReviews() {
+                const reviews = getReviews();
+                document.getElementById('review-count').textContent = reviews.length ? reviews.length + ' відгук(ів)' : 'Ще немає відгуків';
+                reviewList.innerHTML = reviews.length ? reviews.slice().reverse().map(r => `<article class="feature-review-card"><div class="flex justify-between gap-4"><strong>${escapeHTML(r.name)}</strong><span class="feature-review-stars" aria-label="Оцінка ${r.rating} із 5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><p class="mt-2">${escapeHTML(r.text)}</p></article>`).join('') : '<p class="text-sm text-gray-500">Будьте першими, хто залишить відгук про цей товар.</p>';
+            }
+            reviewForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('review-name').value.trim();
+                const text = document.getElementById('review-text').value.trim();
+                const rating = Number(document.getElementById('review-rating').value);
+                const error = document.getElementById('review-error');
+                if (!name || !text || name.length > 50 || text.length > 500 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+                    error.textContent = 'Введіть ім’я, текст відгуку та оцінку від 1 до 5.'; return;
+                }
+                const reviews = getReviews();
+                reviews.push({name, text, rating});
+                try { localStorage.setItem(reviewsKey, JSON.stringify(reviews)); }
+                catch (_) { error.textContent = 'Не вдалося зберегти відгук у цьому браузері.'; return; }
+                error.textContent = '';
+                reviewForm.reset(); renderReviews();
+            });
+            renderReviews();
         }
 
         

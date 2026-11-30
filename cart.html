@@ -37,6 +37,13 @@
         const btnPrimary = '!bg-brand-ink hover:!bg-brand-ink-hover !text-white font-medium rounded-full border-none cursor-pointer hover:!transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2';
         const stepBtn = 'w-8 h-8 rounded-full bg-white text-gray-800 font-bold shadow-sm hover:bg-gray-200 transition flex items-center justify-center border-none cursor-pointer';
         let showErrors = false, message = '', focusSel = null;
+        const DELIVERY_DEMO = 80; // Демонстраційна сума, не тариф Нової Пошти
+        const DEMO_PROMO = 'BREND10'; // Навчальний промокод: 10% лише на товари
+        let promo = '', promoMessage = '';
+        try { promo = sessionStorage.getItem('brendua_checkout_promo') === DEMO_PROMO ? DEMO_PROMO : ''; } catch (e) { /* sessionStorage may be disabled */ }
+        const subtotal = () => Shop.total();
+        const discount = () => promo === DEMO_PROMO ? Math.round(subtotal() * 0.10) : 0;
+        const payable = () => subtotal() - discount() + DELIVERY_DEMO;
 
         function render() {
             const items = Shop.cart();
@@ -86,11 +93,20 @@
                     <h2 id="sum-title" class="text-lg font-bold text-gray-900">Разом</h2>
                     <dl class="mt-4 space-y-2 text-sm text-gray-600">
                         <div class="flex justify-between"><dt>Товарів</dt><dd>${Shop.count()}</dd></div>
-                        <div class="flex justify-between"><dt>Доставка</dt><dd>розраховується при оформленні</dd></div>
+                        <div class="flex justify-between"><dt>Сума товарів</dt><dd>${Shop.price(subtotal())}</dd></div>
+                        <div class="flex justify-between"><dt>Орієнтовна доставка</dt><dd>${Shop.price(DELIVERY_DEMO)}</dd></div>
+                        ${discount() ? `<div class="flex justify-between"><dt>Знижка (10%)</dt><dd>−${Shop.price(discount())}</dd></div>` : ''}
                     </dl>
+                    <form id="promo-form" class="feature-promo-form mt-4">
+                        <label for="promo-code" class="font-semibold text-sm text-gray-900">Промокод</label>
+                        <div class="flex gap-2 mt-2"><input id="promo-code" name="promo" class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-xl text-gray-900 bg-white" autocomplete="off" placeholder="Введіть код" maxlength="30" value="${promo}">
+                        <button class="!bg-[#1b2a47] !text-white px-3 py-2 rounded-xl text-sm font-semibold" type="submit">Застосувати</button></div>
+                        <p id="promo-message" class="text-xs mt-2" role="status">${promoMessage}</p>
+                    </form>
                     <div class="flex justify-between items-baseline border-t border-gray-200 mt-4 pt-4">
-                        <span class="font-semibold text-gray-900">До сплати</span><span class="text-2xl font-bold text-gray-900">${Shop.price(Shop.total())}</span>
+                        <span class="font-semibold text-gray-900">Орієнтовний підсумок</span><span class="text-2xl font-bold text-gray-900">${Shop.price(payable())}</span>
                     </div>
+                    <p class="text-xs text-gray-500 mt-2">Доставка 80 грн і знижка за промокодом — демонстраційні. Остаточна вартість залежить від умов перевізника та продавця.</p>
                     <button type="button" data-act="checkout" class="w-full mt-6 py-3 text-sm ${btnPrimary}">Оформити замовлення</button>
                     <p id="cart-msg" role="alert" class="text-sm mt-3 ${message.startsWith('Оберіть') ? 'text-red-600' : 'text-gray-600'}">${message}</p>
                     <a href="catalog.html" class="block text-center text-sm text-blue-600 hover:underline mt-4">Продовжити покупки</a>
@@ -99,6 +115,15 @@
             if (focusSel) { const el = root.querySelector(focusSel); if (el) el.focus(); focusSel = null; }
         }
 
+        root.addEventListener('submit', (e) => {
+            if (e.target.id !== 'promo-form') return;
+            e.preventDefault();
+            const code = document.getElementById('promo-code').value.trim().toUpperCase();
+            if (code === DEMO_PROMO) { promo = code; promoMessage = 'Демо-промокод застосовано: −10% на товари.'; }
+            else { promo = ''; promoMessage = code ? 'Промокод не знайдено.' : 'Введіть промокод.'; }
+            try { if (promo) sessionStorage.setItem('brendua_checkout_promo', promo); else sessionStorage.removeItem('brendua_checkout_promo'); } catch (err) { /* sessionStorage may be disabled */ }
+            render();
+        });
         root.addEventListener('click', e => {
             const b = e.target.closest('[data-act]');
             if (!b) return;
@@ -116,7 +141,12 @@
                 showErrors = missing.length > 0;
                 message = missing.length
                     ? 'Оберіть розмір для: ' + [...new Set(missing.map(i => Shop.product(i.id).name))].join(', ') + '.'
-                    : 'Оформлення замовлення стане доступним найближчим часом.';
+                    : '';
+                if (!missing.length) {
+                    try { if (promo) sessionStorage.setItem('brendua_checkout_promo', promo); else sessionStorage.removeItem('brendua_checkout_promo'); } catch (err) { /* sessionStorage may be disabled */ }
+                    window.location.href = 'checkout.html';
+                    return;
+                }
                 render();
             }
         });
