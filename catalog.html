@@ -54,6 +54,15 @@
             <div id="brands" class="flex flex-wrap gap-2"></div>
         </div>
 
+        <section class="feature-catalog-filters mt-5" aria-label="Додаткові фільтри каталогу">
+          <div class="feature-filter-grid">
+            <label for="size-filter">Розмір<select id="size-filter"><option value="">Усі розміри</option></select></label>
+            <label for="color-filter">Колір<select id="color-filter"><option value="">Усі кольори</option></select></label>
+            <label for="price-min">Ціна від, грн<input id="price-min" type="number" min="0" max="1000000" step="10" placeholder="Від"></label>
+            <label for="price-max">Ціна до, грн<input id="price-max" type="number" min="0" max="1000000" step="10" placeholder="До"></label>
+          </div>
+        </section>
+
         <ul id="grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></ul>
 
         <div id="empty" class="hidden text-center py-16">
@@ -72,11 +81,24 @@
             cat: Shop.CATEGORIES[params.get('cat')] ? params.get('cat') : 'all',
             q: params.get('q') || '',
             brands: (params.get('brand') || '').split(',').filter(b => Shop.BRANDS.includes(b)),
-            sort: ['asc', 'desc', 'name'].includes(params.get('sort')) ? params.get('sort') : 'default'
+            sort: ['asc', 'desc', 'name'].includes(params.get('sort')) ? params.get('sort') : 'default',
+            size: Shop.SIZES.includes(params.get('size')) ? params.get('size') : '',
+            color: params.get('color') || '',
+            min: params.get('min') || '', max: params.get('max') || ''
         };
         const grid = document.getElementById('grid'), chips = document.getElementById('chips');
         const qInput = document.getElementById('q'), sortSel = document.getElementById('sort');
         qInput.value = state.q; sortSel.value = state.sort;
+        const sizeSel = document.getElementById('size-filter');
+        const colorSel = document.getElementById('color-filter');
+        const minEl = document.getElementById('price-min');
+        const maxEl = document.getElementById('price-max');
+        const colors = [...new Set(Shop.PRODUCTS.map(p => p.color).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'uk'));
+        const escOpt = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        sizeSel.innerHTML += Shop.SIZES.map(s => `<option value="${s}">${s}</option>`).join('');
+        colorSel.innerHTML += colors.map(s => `<option value="${escOpt(s)}">${escOpt(s)}</option>`).join('');
+        if (!colors.includes(state.color)) state.color = '';
+        sizeSel.value = state.size; colorSel.value = state.color; minEl.value = state.min; maxEl.value = state.max;
 
         function renderChips() {
             const all = [['all', 'Усі']].concat(Object.entries(Shop.CATEGORIES));
@@ -99,6 +121,10 @@
             let list = Shop.PRODUCTS.filter(p =>
                 (state.cat === 'all' || p.category === state.cat) &&
                 (!state.brands.length || state.brands.includes(p.brand)) &&
+                (!state.size || (p.sizes || Shop.SIZES).includes(state.size)) &&
+                (!state.color || p.color === state.color) &&
+                (state.min === '' || p.price >= Math.max(0, Number(state.min) || 0)) &&
+                (state.max === '' || p.price <= Math.max(0, Number(state.max) || 0)) &&
                 (!q || [p.name, p.brand, p.color, p.material].join(' ').toLowerCase().includes(q)));
             if (state.sort === 'asc') list.sort((a, b) => a.price - b.price);
             if (state.sort === 'desc') list.sort((a, b) => b.price - a.price);
@@ -115,6 +141,10 @@
             if (state.brands.length) next.set('brand', state.brands.join(','));
             if (state.q) next.set('q', state.q);
             if (state.sort !== 'default') next.set('sort', state.sort);
+            if (state.size) next.set('size', state.size);
+            if (state.color) next.set('color', state.color);
+            if (state.min !== '') next.set('min', state.min);
+            if (state.max !== '') next.set('max', state.max);
             try { history.replaceState(null, '', location.pathname + (next.toString() ? '?' + next : '')); } catch (e) {}
         }
 
@@ -131,10 +161,14 @@
             document.querySelector(`#brands [data-brand="${name}"]`).focus();
         });
         qInput.addEventListener('input', () => { state.q = qInput.value; render(); });
+        sizeSel.addEventListener('change', () => { state.size = sizeSel.value; render(); });
+        colorSel.addEventListener('change', () => { state.color = colorSel.value; render(); });
+        minEl.addEventListener('input', () => { state.min = minEl.value; render(); });
+        maxEl.addEventListener('input', () => { state.max = maxEl.value; render(); });
         sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
         document.getElementById('reset').addEventListener('click', () => {
-            Object.assign(state, { cat: 'all', brands: [], q: '', sort: 'default' });
-            qInput.value = ''; sortSel.value = 'default'; render();
+            Object.assign(state, { cat: 'all', brands: [], q: '', sort: 'default', size: '', color: '', min: '', max: '' });
+            qInput.value = ''; sortSel.value = 'default'; sizeSel.value = ''; colorSel.value = ''; minEl.value = ''; maxEl.value = ''; render();
         });
         render();
     </script>
