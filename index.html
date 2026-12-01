@@ -43,6 +43,13 @@
 
     <!-- Головний файл стилів -->
     <link rel="stylesheet" href="css/style.css">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:title" content="БрендUa — Інтернет-магазин одягу">
+    <meta property="og:description" content="Український одяг із бездоганною посадкою. Знайдіть свій розмір і базові речі для гардероба.">
+    <meta property="og:image" content="https://webdesignbrendua.vercel.app/assets/images/Hero_bg.webp">
+    <meta property="og:url" content="https://webdesignbrendua.vercel.app/index.html">
+    <link rel="canonical" href="https://webdesignbrendua.vercel.app/index.html">
 </head>
 <body class="relative" data-page="home">
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -424,6 +431,8 @@
     <script src="js/shop.js"></script>
     <script src="js/hero-video.js" defer></script>
     <script>
+        Shop.ready.then(() => {
+
         // Мобільне меню й пошук у шапці обслуговує js/shop.js (спільна шапка)
 
         // КОШИК І ОБРАНЕ: логіка в js/shop.js, стан зберігається в localStorage
@@ -584,6 +593,8 @@
                 plusSign.textContent = isOpen ? '−' : '+';
             });
         }
+    
+        }).catch(() => {});
     </script>
 
 <script src="js/home-lazy.js" defer></script>

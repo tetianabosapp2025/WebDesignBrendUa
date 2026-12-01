@@ -19,6 +19,13 @@
     </script>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/shop.js"></script>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:title" content="Каталог — БрендUa">
+    <meta property="og:description" content="Каталог українського одягу БрендUa: футболки, світшоти, худі та штани.">
+    <meta property="og:image" content="https://webdesignbrendua.vercel.app/assets/images/Hero_bg.webp">
+    <meta property="og:url" content="https://webdesignbrendua.vercel.app/catalog.html">
+    <link rel="canonical" href="https://webdesignbrendua.vercel.app/catalog.html">
 </head>
 <body class="bg-gray-50 flex flex-col min-h-screen" data-page="catalog">
     <div id="site-header"></div>
@@ -76,6 +83,8 @@
     <div id="site-footer"></div>
 
     <script>
+        Shop.ready.then(() => {
+
         const params = new URLSearchParams(location.search);
         const state = {
             cat: Shop.CATEGORIES[params.get('cat')] ? params.get('cat') : 'all',
@@ -171,6 +180,8 @@
             qInput.value = ''; sortSel.value = 'default'; sizeSel.value = ''; colorSel.value = ''; minEl.value = ''; maxEl.value = ''; render();
         });
         render();
+    
+        }).catch(() => {});
     </script>
 </body>
 </html>

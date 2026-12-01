@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <meta name="robots" content="noindex,follow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/theme.js"></script>
@@ -36,6 +37,8 @@
   </main>
   <div id="site-footer"></div>
   <script>
+        Shop.ready.then(() => {
+
     const grid = document.getElementById('favorites-grid');
     const empty = document.getElementById('favorites-empty');
     function renderFavorites() {
@@ -47,6 +50,8 @@
     }
     window.addEventListener('favorites:change', renderFavorites);
     renderFavorites();
-  </script>
+  
+        }).catch(() => {});
+    </script>
 </body>
 </html>

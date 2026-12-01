@@ -1,41 +1,41 @@
-/* БрендUa — спільна логіка: товари, кошик, обране, картки, шапка й футер.
-   Щоб додати товар, допишіть об'єкт у PRODUCTS (id використовується в product.html?id=...). */
+/* БрендUa — спільна логіка: товари з data.json, кошик, обране, картки, шапка й футер.
+   Для додавання товарів редагуйте масив products у data.json. */
 (function () {
   'use strict';
   const CART_KEY = 'brendua_cart_v1', FAV_KEY = 'brendua_favs_v1';
   const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
   const CATEGORIES = { tshirts: 'Футболки', shirts: 'Сорочки та блузи', sweaters: 'Светри', hoodies: 'Світшоти та худі', pants: 'Штани', outerwear: 'Верхній одяг' };
-  const P = (id, name, category, color, material, price, file, description, extra) =>
-    Object.assign({ brand: 'БрендUa', id: id, name: name, category: category, color: color, material: material, price: price, sizes: SIZES.slice(), image: 'assets/images/' + file, description: description }, extra);
-  /* УВАГА: ціни, кольори, матеріали й описи нових товарів — заглушки за назвами файлів. Виправте їх тут. */
-  const PRODUCTS = [
-    P('tshirt', 'Футболка базова', 'tshirts', 'Молочний', 'Бавовна', 790, 'футболка-мол.webp', 'Базова футболка прямого крою з щільної бавовни — основа щоденного гардероба.', { sizes: ['XS', 'S', 'M', 'L'], sku: 'UA-TS-2026-W', images: ['assets/images/футболка-мол.webp', 'assets/images/відгук2.webp'], details: ['Склад: 95% бавовна, 5% еластан', 'Щільність тканини: 220 г/м²', 'Прання у делікатному режимі при температурі не вище 30°C'] }),
-    P('hoodie', 'Худі вільного крою', 'hoodies', 'Сірий', 'Утеплений', 1890, 'худі-сіре.webp', 'Утеплене худі вільного крою для прохолодних днів.', { sizes: ['S', 'M', 'L', 'XL'] }),
-    P('cargo', 'Штани карго', 'pants', 'Чорний', 'Льон', 1850, 'штани-чорні.webp', 'Льняні штани карго для щоденного носіння.', { sizes: ['M', 'L', 'XL'] }),
-    P('sweatshirt', 'Світшот класичний', 'hoodies', 'Бежевий', 'Бавовна', 1290, 'світшот-беж.webp', 'Класичний бавовняний світшот на кожен день.', { sizes: ['S', 'M', 'L', 'XL'] }),
-    P('tee-black', 'Футболка чорна', 'tshirts', 'Чорний', '', 790, 'чорнафутбол.png', 'Чорна футболка на щодень.', { group: 'tee' }),
-    P('tee-white', 'Футболка біла', 'tshirts', 'Білий', '', 790, 'футболкабіламала.png', 'Біла футболка на щодень.', { group: 'tee' }),
-    P('tee-milk', 'Футболка молочна', 'tshirts', 'Молочний', '', 790, 'молочнафутболка.png', 'Молочна футболка на щодень.', { group: 'tee', bestseller: true }),
-    P('tee-green', 'Футболка світло-зелена', 'tshirts', 'Світло-зелений', '', 790, 'футболкасвітлозел.png', 'Світло-зелена футболка на щодень.', { group: 'tee' }),
-    P('shirt-white', 'Сорочка біла', 'shirts', 'Білий', '', 990, 'сорочкабіла.png', 'Біла сорочка, яка поєднується з усім гардеробом.', { group: 'shirt', bestseller: true }),
-    P('shirt-black', 'Сорочка чорна', 'shirts', 'Чорний', '', 990, 'сорочкачорна.png', 'Чорна сорочка для щоденних і святкових образів.', { group: 'shirt' }),
-    P('blouse-white', 'Блуза біла', 'shirts', 'Білий', '', 1090, 'блузабіла.png', 'Легка біла блуза на кожен день.', { group: 'blouse' }),
-    P('blouse-beige', 'Блуза бежева', 'shirts', 'Бежевий', '', 1090, 'блузабеж.png', 'Легка бежева блуза м\'якого відтінку.', { group: 'blouse' }),
-    P('sweater-1', 'Светр 1', 'sweaters', '', '', 1490, 'светр1.webp', 'Теплий светр для прохолодної погоди.'),
-    P('sweater-2', 'Светр 2', 'sweaters', '', '', 1490, 'светр2.png', 'Теплий светр для прохолодної погоди.'),
-    P('sweater-3', 'Светр 3', 'sweaters', '', '', 1490, 'светр3.png', 'Теплий светр для прохолодної погоди.'),
-    P('sweater-4', 'Светр 4', 'sweaters', '', '', 1490, 'светр4.png', 'Теплий светр для прохолодної погоди.'),
-    P('jeans-black', 'Джинси чорні', 'pants', 'Чорний', '', 1590, 'джинсичорні.webp', 'Чорні джинси для щоденного носіння.', { bestseller: true }),
-    P('jeans', 'Джинси', 'pants', '', '', 1590, 'jeans.png', 'Класичні джинси для щоденного носіння.'),
-    P('velvet-pants', 'Штани велюрові чорні', 'pants', 'Чорний', 'Велюр', 1690, 'чорнвелветшт.png', 'Чорні велюрові штани з м\'якою фактурою.'),
-    P('linen-pants', 'Штани льняні', 'pants', '', 'Льон', 1650, 'штанильон.png', 'Легкі льняні штани для теплої погоди.'),
-    P('velvet-jacket', 'Куртка велюрова чорна', 'outerwear', 'Чорний', 'Велюр', 2790, 'чорнвельветкуртка.png', 'Чорна велюрова куртка на міжсезоння.'),
-    P('khaki-jacket', 'Куртка хакі', 'outerwear', 'Хакі', '', 2490, 'курткахакі.webp', 'Куртка кольору хакі на міжсезоння.'),
-    P('puffer', 'Пуховик', 'outerwear', '', '', 3490, 'пуховикшок.png', 'Теплий пуховик для холодної пори року.'),
-    P('wool-coat', 'Пальто вовняне молочне', 'outerwear', 'Молочний', 'Вовна', 3990, 'вовнапальтомол.png', 'Молочне пальто з вовни — класика на осінь і зиму.', { bestseller: true })
-  ];
-  // Бренди беруться з товарів: щоб додати бренд, допишіть brand: 'Назва' в extra-об'єкт товару (останній аргумент P)
-  const BRANDS = Array.from(new Set(PRODUCTS.map((p) => p.brand))).sort((a, b) => a.localeCompare(b, 'uk'));
+  const PRODUCTS = [];
+  const BRANDS = [];
+
+  // Fetch виконується асинхронно. Shop.ready потрібен сторінкам, що відображають товари.
+  const ready = fetch('data.json', { cache: 'default' })
+    .then((response) => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    })
+    .then((data) => {
+      if (!data || !Array.isArray(data.products) || !data.products.length) {
+        throw new Error('У data.json немає списку products.');
+      }
+      const ids = new Set();
+      const items = data.products.map((p) => {
+        if (!p || typeof p.id !== 'string' || !/^[a-z0-9-]+$/i.test(p.id) || ids.has(p.id) ||
+            typeof p.name !== 'string' || typeof p.image !== 'string' ||
+            !p.image.startsWith('assets/images/') || !Number.isFinite(p.price) || p.price < 0 ||
+            !Array.isArray(p.sizes) || !p.sizes.every(size => SIZES.includes(size)) ||
+            !Object.hasOwn(CATEGORIES, p.category)) {
+          throw new Error('Неправильні дані товару в data.json');
+        }
+        ids.add(p.id);
+        return p;
+      });
+      PRODUCTS.push(...items);
+      BRANDS.push(...new Set(items.map(p => p.brand || 'БрендUa')));
+      BRANDS.sort((a, b) => a.localeCompare(b, 'uk'));
+      return PRODUCTS;
+    });
+
   const meta = (p) => [p.color, p.material].filter(Boolean).join(' · ');
 
   const load = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -209,9 +209,24 @@
         '<div><h2 class="text-white font-semibold text-base mb-3">Каталог</h2><ul class="space-y-2 text-sm">' + Object.keys(CATEGORIES).map((k) => l('catalog.html?cat=' + k, CATEGORIES[k])).join('') + '</ul></div>' +
         '<div><h2 class="text-white font-semibold text-base mb-3">Допомога покупцю</h2><ul class="space-y-2 text-sm">' + l('delivery.html', 'Доставка й оплата') + l('favorites.html', 'Обране') + l('contacts.html', 'Контакти') + '</ul></div>' +
         '<div><h2 class="text-white font-semibold text-base mb-3">Зв\'язок із нами</h2><ul class="space-y-2 text-sm text-gray-400"><li>Пн–Пт: 09:00–18:00</li></ul></div></div>' +
-        '<div class="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4"><p>&copy; 2026 БрендUa. Всі права захищені.</p><div class="flex gap-x-6"><a href="about.html" class="hover:text-white transition">Політика конфіденційності</a><a href="about.html" class="hover:text-white transition">Публічна оферта</a></div></div></div></footer>';
+        '<div class="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4"><p>&copy; 2026 БрендUa. Всі права захищені.</p><div class="flex gap-x-6"><a href="about.html" class="hover:text-white transition">Публічна оферта</a></div></div></div></footer>';
     }
   }
+
+  ready.then(() => {
+    sync(false);
+    syncFavorites();
+    window.dispatchEvent(new Event('shop:ready'));
+  }).catch((error) => {
+    console.error('БрендUa: не вдалося завантажити товари з data.json:', error);
+    const target = document.getElementById('grid') || document.getElementById('product-root') ||
+      document.getElementById('checkout-root') || document.getElementById('cart-items') ||
+      document.getElementById('bestsellers') || document.getElementById('favorites-grid') ||
+      document.getElementById('profile-root');
+    if (target) {
+      target.innerHTML = '<p role="alert" class="p-6 text-red-700">Не вдалося завантажити каталог товарів. Оновіть сторінку та перевірте підключення.</p>';
+    }
+  });
 
   window.addEventListener('storage', (e) => {
     if (e.key === CART_KEY) { sync(false); window.dispatchEvent(new Event('cart:change')); }
@@ -252,5 +267,5 @@ document.head.appendChild(faviconLink);
 
 
   
-  window.Shop = { PRODUCTS: PRODUCTS, CATEGORIES: CATEGORIES, BRANDS: BRANDS, SIZES: SIZES, product: product, meta: meta, price: price, cart: cart, count: count, total: total, qtyOf: qtyOf, add: add, setQty: setQty, setSize: setSize, clear: clear, inc: inc, dec: dec, isFav: isFav, toggleFav: toggleFav, favorites: favorites, favCount: favCount, cardHTML: cardHTML, bindCards: bindCards };
+  window.Shop = { ready: ready, PRODUCTS: PRODUCTS, CATEGORIES: CATEGORIES, BRANDS: BRANDS, SIZES: SIZES, product: product, meta: meta, price: price, cart: cart, count: count, total: total, qtyOf: qtyOf, add: add, setQty: setQty, setSize: setSize, clear: clear, inc: inc, dec: dec, isFav: isFav, toggleFav: toggleFav, favorites: favorites, favCount: favCount, cardHTML: cardHTML, bindCards: bindCards };
 })();

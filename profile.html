@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <meta name="robots" content="noindex,follow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/theme.js"></script>
@@ -31,6 +32,8 @@
     <div id="site-footer"></div>
 
     <script>
+        Shop.ready.then(() => {
+
         const KEY = 'brendua_user_v1', root = document.getElementById('profile-root');
         const btn = '!bg-brand-ink hover:!bg-brand-ink-hover !text-white font-medium rounded-full border-none cursor-pointer no-underline hover:!transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2';
         const getUser = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
@@ -88,6 +91,8 @@
             if (b.dataset.act === 'logout') { try { localStorage.removeItem(KEY); } catch (x) {} render(); }
         });
         render();
+    
+        }).catch(() => {});
     </script>
 </body>
 </html>
