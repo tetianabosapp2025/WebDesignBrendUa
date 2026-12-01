@@ -1,0 +1,453 @@
+{
+  "products": [
+    {
+      "brand": "БрендUa",
+      "id": "tshirt",
+      "name": "Футболка базова",
+      "category": "tshirts",
+      "color": "Молочний",
+      "material": "Бавовна",
+      "price": 790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "image": "assets/images/футболка-мол.webp",
+      "description": "Базова футболка прямого крою з щільної бавовни — основа щоденного гардероба.",
+      "sku": "UA-TS-2026-W",
+      "images": [
+        "assets/images/футболка-мол.webp",
+        "assets/images/відгук2.webp"
+      ],
+      "details": [
+        "Склад: 95% бавовна, 5% еластан",
+        "Щільність тканини: 220 г/м²",
+        "Прання у делікатному режимі при температурі не вище 30°C"
+      ]
+    },
+    {
+      "brand": "БрендUa",
+      "id": "hoodie",
+      "name": "Худі вільного крою",
+      "category": "hoodies",
+      "color": "Сірий",
+      "material": "Утеплений",
+      "price": 1890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/худі-сіре.webp",
+      "description": "Утеплене худі вільного крою для прохолодних днів."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "cargo",
+      "name": "Штани карго",
+      "category": "pants",
+      "color": "Чорний",
+      "material": "Льон",
+      "price": 1850,
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/штани-чорні.webp",
+      "description": "Льняні штани карго для щоденного носіння."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "sweatshirt",
+      "name": "Світшот класичний",
+      "category": "hoodies",
+      "color": "Бежевий",
+      "material": "Бавовна",
+      "price": 1290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/світшот-беж.webp",
+      "description": "Класичний бавовняний світшот на кожен день."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "tee-black",
+      "name": "Футболка чорна",
+      "category": "tshirts",
+      "color": "Чорний",
+      "material": "",
+      "price": 790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/чорнафутбол.png",
+      "description": "Чорна футболка на щодень.",
+      "group": "tee"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "tee-white",
+      "name": "Футболка біла",
+      "category": "tshirts",
+      "color": "Білий",
+      "material": "",
+      "price": 790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/футболкабіламала.png",
+      "description": "Біла футболка на щодень.",
+      "group": "tee"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "tee-milk",
+      "name": "Футболка молочна",
+      "category": "tshirts",
+      "color": "Молочний",
+      "material": "",
+      "price": 790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/молочнафутболка.png",
+      "description": "Молочна футболка на щодень.",
+      "group": "tee",
+      "bestseller": true
+    },
+    {
+      "brand": "БрендUa",
+      "id": "tee-green",
+      "name": "Футболка світло-зелена",
+      "category": "tshirts",
+      "color": "Світло-зелений",
+      "material": "",
+      "price": 790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/футболкасвітлозел.png",
+      "description": "Світло-зелена футболка на щодень.",
+      "group": "tee"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "shirt-white",
+      "name": "Сорочка біла",
+      "category": "shirts",
+      "color": "Білий",
+      "material": "",
+      "price": 990,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/сорочкабіла.png",
+      "description": "Біла сорочка, яка поєднується з усім гардеробом.",
+      "group": "shirt",
+      "bestseller": true
+    },
+    {
+      "brand": "БрендUa",
+      "id": "shirt-black",
+      "name": "Сорочка чорна",
+      "category": "shirts",
+      "color": "Чорний",
+      "material": "",
+      "price": 990,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/сорочкачорна.png",
+      "description": "Чорна сорочка для щоденних і святкових образів.",
+      "group": "shirt"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "blouse-white",
+      "name": "Блуза біла",
+      "category": "shirts",
+      "color": "Білий",
+      "material": "",
+      "price": 1090,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/блузабіла.png",
+      "description": "Легка біла блуза на кожен день.",
+      "group": "blouse"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "blouse-beige",
+      "name": "Блуза бежева",
+      "category": "shirts",
+      "color": "Бежевий",
+      "material": "",
+      "price": 1090,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/блузабеж.png",
+      "description": "Легка бежева блуза м'якого відтінку.",
+      "group": "blouse"
+    },
+    {
+      "brand": "БрендUa",
+      "id": "sweater-1",
+      "name": "Светр 1",
+      "category": "sweaters",
+      "color": "",
+      "material": "",
+      "price": 1490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/светр1.webp",
+      "description": "Теплий светр для прохолодної погоди."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "sweater-2",
+      "name": "Светр 2",
+      "category": "sweaters",
+      "color": "",
+      "material": "",
+      "price": 1490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/светр2.png",
+      "description": "Теплий светр для прохолодної погоди."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "sweater-3",
+      "name": "Светр 3",
+      "category": "sweaters",
+      "color": "",
+      "material": "",
+      "price": 1490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/светр3.png",
+      "description": "Теплий светр для прохолодної погоди."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "sweater-4",
+      "name": "Светр 4",
+      "category": "sweaters",
+      "color": "",
+      "material": "",
+      "price": 1490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/светр4.png",
+      "description": "Теплий светр для прохолодної погоди."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "jeans-black",
+      "name": "Джинси чорні",
+      "category": "pants",
+      "color": "Чорний",
+      "material": "",
+      "price": 1590,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/джинсичорні.webp",
+      "description": "Чорні джинси для щоденного носіння.",
+      "bestseller": true
+    },
+    {
+      "brand": "БрендUa",
+      "id": "jeans",
+      "name": "Джинси",
+      "category": "pants",
+      "color": "",
+      "material": "",
+      "price": 1590,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/jeans.png",
+      "description": "Класичні джинси для щоденного носіння."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "velvet-pants",
+      "name": "Штани велюрові чорні",
+      "category": "pants",
+      "color": "Чорний",
+      "material": "Велюр",
+      "price": 1690,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/чорнвелветшт.png",
+      "description": "Чорні велюрові штани з м'якою фактурою."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "linen-pants",
+      "name": "Штани льняні",
+      "category": "pants",
+      "color": "",
+      "material": "Льон",
+      "price": 1650,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/штанильон.png",
+      "description": "Легкі льняні штани для теплої погоди."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "velvet-jacket",
+      "name": "Куртка велюрова чорна",
+      "category": "outerwear",
+      "color": "Чорний",
+      "material": "Велюр",
+      "price": 2790,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/чорнвельветкуртка.png",
+      "description": "Чорна велюрова куртка на міжсезоння."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "khaki-jacket",
+      "name": "Куртка хакі",
+      "category": "outerwear",
+      "color": "Хакі",
+      "material": "",
+      "price": 2490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/курткахакі.webp",
+      "description": "Куртка кольору хакі на міжсезоння."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "puffer",
+      "name": "Пуховик",
+      "category": "outerwear",
+      "color": "",
+      "material": "",
+      "price": 3490,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/пуховикшок.png",
+      "description": "Теплий пуховик для холодної пори року."
+    },
+    {
+      "brand": "БрендUa",
+      "id": "wool-coat",
+      "name": "Пальто вовняне молочне",
+      "category": "outerwear",
+      "color": "Молочний",
+      "material": "Вовна",
+      "price": 3990,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "assets/images/вовнапальтомол.png",
+      "description": "Молочне пальто з вовни — класика на осінь і зиму.",
+      "bestseller": true
+    }
+  ]
+}

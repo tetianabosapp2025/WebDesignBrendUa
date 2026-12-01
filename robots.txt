@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://webdesignbrendua.vercel.app/sitemap.xml

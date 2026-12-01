@@ -20,6 +20,13 @@
     </script>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/shop.js"></script>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:title" content="Контакти — БрендUa">
+    <meta property="og:description" content="Зв&#x27;яжіться з БрендUa: питання щодо замовлення, розміру, обміну чи повернення.">
+    <meta property="og:image" content="https://webdesignbrendua.vercel.app/assets/images/Hero_bg.webp">
+    <meta property="og:url" content="https://webdesignbrendua.vercel.app/contacts.html">
+    <link rel="canonical" href="https://webdesignbrendua.vercel.app/contacts.html">
 </head>
 <body class="bg-gray-50 text-brand-ink flex flex-col min-h-screen" data-page="contacts">
     <div id="site-header"></div>
@@ -31,7 +38,7 @@
 
         <section aria-labelledby="form-title" class="bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
             <h1 id="form-title" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Зв'язатися з нами</h1>
-            <p class="text-gray-600 text-sm sm:text-base mb-2">Питання про замовлення, розмір чи повернення? Напишіть нам — відповімо в робочий час (пн–пт, 09:00–18:00).</p>
+            <p class="text-gray-600 text-sm sm:text-base mb-2">Маєте питання щодо замовлення, розміру чи повернення? Заповніть форму, щоб перевірити правильність контактних даних.</p>
             <p class="text-xs text-gray-500 mb-8">Поля, позначені <span aria-hidden="true" class="text-red-500">*</span><span class="sr-only">зірочкою</span>, обов'язкові.</p>
 
             <!-- novalidate: перевірку виконує наш JavaScript (Етап 8), а не вбудовані підказки браузера -->
@@ -109,23 +116,25 @@
                     </div>
                     <div class="text-sm">
                         <label for="agreement" class="text-gray-600">
-                            Погоджуюсь з <a href="about.html" class="text-brand-primary underline hover:text-brand-ink">політикою конфіденційності</a> <span aria-hidden="true" class="text-red-500">*</span>
+                            Підтверджую правильність введених даних <span aria-hidden="true" class="text-red-500">*</span>
                         </label>
                         <p id="agreementError" class="hidden text-xs text-red-600 mt-1"></p>
                     </div>
                 </div>
 
+                <p id="formSubmitError" class="hidden text-sm text-red-600" role="alert" aria-live="assertive"></p>
+                <p class="text-xs text-gray-500">Повідомлення перевіряється у браузері та автоматично не надсилається.</p>
                 <!-- Кнопка -->
                 <div>
                     <button type="submit" id="submitBtn"
                             class="w-full sm:w-auto px-8 py-3 bg-brand-primary hover:bg-brand-deep text-white font-medium rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-brand-primary focus:ring-offset-2 shadow-sm">
-                        Надіслати
+                        Перевірити повідомлення
                     </button>
                 </div>
             </form>
         </section>
     </main>
-    <!-- Модальне вікно успішного надсилання -->
+    <!-- Результат локальної перевірки даних -->
 <div id="successModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl transform transition-all text-center border border-gray-100">
         <!-- Іконка успіху -->
@@ -134,9 +143,9 @@
         </div>
         
         <!-- Заголовок і текст -->
-        <h3 id="modalTitle" class="text-2xl font-bold text-gray-900 mb-2">Дякуємо!</h3>
+        <h3 id="modalTitle" class="text-2xl font-bold text-gray-900 mb-2">Дані перевірено</h3>
         <p class="text-gray-600 text-sm mb-6 leading-relaxed">
-            Ваше повідомлення успішно надіслано. Оскільки це імітація надсилання, дані не передаються на сервер.
+            Усі поля заповнено правильно. Автоматичне надсилання звернень поки не підключене.
         </p>
         
         <!-- Кнопка закриття -->

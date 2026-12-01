@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function validateAgreement() {
         const errorEl = document.getElementById('agreementError');
         if (!agreement.checked) {
-            showError(agreement, errorEl, "Необхідно погодитися з політикою конфіденційності.");
+            showError(agreement, errorEl, "Підтвердьте правильність введених даних.");
             return false;
         } else {
             showSuccess(agreement, errorEl);

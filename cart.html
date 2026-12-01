@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <meta name="robots" content="noindex,follow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/theme.js"></script>
@@ -33,11 +34,13 @@
     <div id="site-footer"></div>
 
     <script>
+        Shop.ready.then(() => {
+
         const root = document.getElementById('cart-root');
         const btnPrimary = '!bg-brand-ink hover:!bg-brand-ink-hover !text-white font-medium rounded-full border-none cursor-pointer hover:!transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2';
         const stepBtn = 'w-8 h-8 rounded-full bg-white text-gray-800 font-bold shadow-sm hover:bg-gray-200 transition flex items-center justify-center border-none cursor-pointer';
         let showErrors = false, message = '', focusSel = null;
-        const DELIVERY_DEMO = 80; // Демонстраційна сума, не тариф Нової Пошти
+        const DELIVERY_DEMO = 80; // Орієнтовна сума доставки, не тариф конкретного перевізника
         const DEMO_PROMO = 'BREND10'; // Навчальний промокод: 10% лише на товари
         let promo = '', promoMessage = '';
         try { promo = sessionStorage.getItem('brendua_checkout_promo') === DEMO_PROMO ? DEMO_PROMO : ''; } catch (e) { /* sessionStorage may be disabled */ }
@@ -106,7 +109,7 @@
                     <div class="flex justify-between items-baseline border-t border-gray-200 mt-4 pt-4">
                         <span class="font-semibold text-gray-900">Орієнтовний підсумок</span><span class="text-2xl font-bold text-gray-900">${Shop.price(payable())}</span>
                     </div>
-                    <p class="text-xs text-gray-500 mt-2">Доставка 80 грн і знижка за промокодом — демонстраційні. Остаточна вартість залежить від умов перевізника та продавця.</p>
+                    <p class="text-xs text-gray-500 mt-2">Вартість доставки 80 грн — орієнтовна. Остаточну суму уточнюють відповідно до умов доставки.</p>
                     <button type="button" data-act="checkout" class="w-full mt-6 py-3 text-sm ${btnPrimary}">Оформити замовлення</button>
                     <p id="cart-msg" role="alert" class="text-sm mt-3 ${message.startsWith('Оберіть') ? 'text-red-600' : 'text-gray-600'}">${message}</p>
                     <a href="catalog.html" class="block text-center text-sm text-blue-600 hover:underline mt-4">Продовжити покупки</a>
@@ -119,7 +122,7 @@
             if (e.target.id !== 'promo-form') return;
             e.preventDefault();
             const code = document.getElementById('promo-code').value.trim().toUpperCase();
-            if (code === DEMO_PROMO) { promo = code; promoMessage = 'Демо-промокод застосовано: −10% на товари.'; }
+            if (code === DEMO_PROMO) { promo = code; promoMessage = 'Промокод застосовано: −10% на товари.'; }
             else { promo = ''; promoMessage = code ? 'Промокод не знайдено.' : 'Введіть промокод.'; }
             try { if (promo) sessionStorage.setItem('brendua_checkout_promo', promo); else sessionStorage.removeItem('brendua_checkout_promo'); } catch (err) { /* sessionStorage may be disabled */ }
             render();
@@ -159,6 +162,8 @@
         });
         window.addEventListener('cart:change', () => { if (!Shop.cart().some(i => !i.size)) { showErrors = false; if (message.startsWith('Оберіть')) message = ''; } render(); });
         render();
+    
+        }).catch(() => {});
     </script>
 </body>
 </html>

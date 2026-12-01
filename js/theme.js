@@ -1,13 +1,21 @@
-/* БрендUa: одна тема для всіх сторінок, без додаткових бібліотек. */
+/* БрендUa: тема пристрою за замовчуванням; ручний вибір запам'ятовується. */
 (function () {
   'use strict';
   const key = 'brendua-theme';
-  let saved = 'light';
-  try { saved = localStorage.getItem(key) === 'dark' ? 'dark' : 'light'; } catch (_) {}
   const root = document.documentElement;
-  root.setAttribute('data-theme', saved);
-  root.style.colorScheme = saved;
+  const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
+  function storedChoice() {
+    try {
+      const choice = localStorage.getItem(key);
+      return choice === 'dark' || choice === 'light' ? choice : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function currentSystemTheme() {
+    return systemTheme && systemTheme.matches ? 'dark' : 'light';
+  }
   function updateButtons() {
     const dark = root.getAttribute('data-theme') === 'dark';
     document.querySelectorAll('.theme-toggle').forEach((button) => {
@@ -20,23 +28,43 @@
       if (caption) caption.textContent = dark ? 'Світла тема' : 'Темна тема';
     });
   }
-  function setTheme(theme, persist) {
+  function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-    if (persist) {
-      try { localStorage.setItem(key, theme); } catch (_) {}
-    }
     updateButtons();
   }
-  // Делегування: кнопка динамічно додається js/shop.js у шапку.
+  // На першому відкритті та без ручного вибору використовується тема ОС.
+  applyTheme(storedChoice() || currentSystemTheme());
+
+  // Ручний вибір має пріоритет над системним і зберігається між сторінками/перезапусками.
   document.addEventListener('click', (event) => {
     const button = event.target.closest('.theme-toggle');
     if (!button) return;
-    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, next); } catch (_) {}
+    applyTheme(next);
   });
+
+  function systemChanged() {
+    if (storedChoice() === null) applyTheme(currentSystemTheme());
+  }
+  if (systemTheme) {
+    if (systemTheme.addEventListener) systemTheme.addEventListener('change', systemChanged);
+    else if (systemTheme.addListener) systemTheme.addListener(systemChanged);
+  }
+  // Синхронізуємо ручні зміни між відкритими вкладками.
   window.addEventListener('storage', (event) => {
-    if (event.key === key) setTheme(event.newValue === 'dark' ? 'dark' : 'light', false);
+    if (event.key === key || event.key === null) {
+      applyTheme(storedChoice() || currentSystemTheme());
+    }
   });
   document.addEventListener('DOMContentLoaded', updateButtons);
-  window.BrendTheme = { refresh: updateButtons };
+  window.BrendTheme = {
+    refresh: updateButtons,
+    // За бажанням повернутися до автоматичної теми пристрою.
+    useSystem: () => {
+      try { localStorage.removeItem(key); } catch (_) {}
+      applyTheme(currentSystemTheme());
+    }
+  };
 })();

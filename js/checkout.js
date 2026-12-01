@@ -1,6 +1,7 @@
 /* БрендUa — перевірка й формування замовлення на стороні браузера. */
 (function () {
   'use strict';
+  Shop.ready.then(() => {
   const root = document.getElementById('checkout-root');
   if (!root || !window.Shop) return;
   const SHIP_FEE = 80; // Орієнтовна вартість; не тариф перевізника.
@@ -55,12 +56,12 @@
               <fieldset>
                 <legend class="checkout-label mb-2">Спосіб доставки</legend>
                 <div class="checkout-choices">
-                  <label class="checkout-choice"><input type="radio" name="shipping" value="branch" checked><span><strong>Нова Пошта — відділення або поштомат</strong><small>До відділення або поштомату</small></span></label>
+                  <label class="checkout-choice"><input type="radio" name="shipping" value="branch" checked><span><strong>Поштою</strong><small>До поштового відділення</small></span></label>
                   <label class="checkout-choice"><input type="radio" name="shipping" value="courier"><span><strong>Кур’єром за адресою</strong><small>За вказаною адресою</small></span></label>
                 </div>
               </fieldset>
               <div class="mt-5"><label for="city" class="checkout-label">Місто <span aria-hidden="true">*</span></label><input id="city" name="city" class="checkout-input" autocomplete="address-level2" maxlength="100" placeholder="Наприклад, Львів" required aria-invalid="false" aria-describedby="city-error"><p id="city-error" class="checkout-field-error" aria-live="polite" hidden></p></div>
-              <div id="branch-wrap" class="mt-4"><label for="branch" class="checkout-label">Номер відділення / поштомату <span aria-hidden="true">*</span></label><input id="branch" name="branch" class="checkout-input" maxlength="120" placeholder="Наприклад, відділення №5" required aria-invalid="false" aria-describedby="branch-error"><p id="branch-error" class="checkout-field-error" aria-live="polite" hidden></p></div>
+              <div id="branch-wrap" class="mt-4"><label for="branch" class="checkout-label">Номер поштового відділення <span aria-hidden="true">*</span></label><input id="branch" name="branch" class="checkout-input" maxlength="120" placeholder="Наприклад, відділення №5" required aria-invalid="false" aria-describedby="branch-error"><p id="branch-error" class="checkout-field-error" aria-live="polite" hidden></p></div>
               <div id="courier-wrap" class="mt-4" hidden><label for="address" class="checkout-label">Вулиця, будинок, квартира <span aria-hidden="true">*</span></label><input id="address" name="address" class="checkout-input" autocomplete="street-address" maxlength="180" placeholder="Вулиця, будинок, квартира" aria-invalid="false" aria-describedby="address-error"><p id="address-error" class="checkout-field-error" aria-live="polite" hidden></p></div>
               <p class="text-xs text-gray-500 mt-3">Орієнтовна доставка — 80 грн, незалежно від вибраного способу.</p>
             </section>
@@ -145,7 +146,7 @@
         if (!cityPattern.test(value)) message = 'Введіть назву міста (мінімум 2 літери).';
       } else if (control.id === 'branch' || control.id === 'address') {
         if (value.length < 2 || !deliveryPattern.test(value)) {
-          message = 'Введіть коректну адресу або номер відділення (мінімум 2 символи).';
+          message = 'Введіть коректну адресу або номер поштового відділення (мінімум 2 символи).';
         }
       }
       setMessage(control, message);
@@ -221,4 +222,5 @@
   }
   draw();
   window.addEventListener('cart:change', () => { if (document.getElementById('checkout-form')) draw(); });
+  }).catch(() => {});
 })();
