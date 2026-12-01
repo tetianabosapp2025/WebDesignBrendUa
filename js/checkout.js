@@ -7,6 +7,9 @@
   const SHIP_FEE = 80; // Орієнтовна вартість; не тариф перевізника.
   const PROMO_KEY = 'brendua_checkout_promo';
   const PROMO = 'BREND10'; // Код знижки, узгоджений з кошиком.
+  // Formspree → Forms → BrendUa Orders → копіюйте лише Form ID з адреси /f/xxxxxxxx.
+  // Цей ID — публічний ідентифікатор форми, не пароль і не секретний API-ключ.
+  const ORDER_FORM_ID = 'mgakgvvd';
   const money = (n) => Shop.price(n);
   const currentPromo = () => { try { return sessionStorage.getItem(PROMO_KEY) === PROMO; } catch (e) { return false; } };
   const items = () => Shop.cart();
@@ -75,9 +78,10 @@
                 </div>
               </fieldset>
               <div class="mt-5"><label for="comment" class="checkout-label">Коментар до замовлення (необов’язково)</label><textarea id="comment" name="comment" rows="3" maxlength="500" class="checkout-input" placeholder="Додаткова інформація"></textarea></div>
-              <label class="checkout-confirm"><input type="checkbox" id="checkout-agree" required aria-invalid="false" aria-describedby="checkout-agree-error"><span>Підтверджую правильність контактних даних та інформації про доставку <span aria-hidden="true">*</span></span></label><p id="checkout-agree-error" class="checkout-field-error" aria-live="polite" hidden></p>
+              <label class="checkout-confirm"><input type="checkbox" id="checkout-agree" required aria-invalid="false" aria-describedby="checkout-agree-error"><span>Підтверджую правильність даних і погоджуюся на їх передавання для обробки замовлення <span aria-hidden="true">*</span></span></label><p id="checkout-agree-error" class="checkout-field-error" aria-live="polite" hidden></p>
               <p id="checkout-error" class="checkout-error" role="alert" aria-live="assertive" hidden></p>
               <button type="submit" class="checkout-submit">Підтвердити замовлення</button>
+              <p class="text-xs text-gray-500 mt-2">Після підтвердження контактні дані та склад замовлення надсилаються продавцю через сервіс обробки форм. Онлайн-оплата на сайті не проводиться.</p>
               <a class="checkout-back" href="cart.html">Повернутися до кошика</a>
             </section>
           </form>
@@ -189,8 +193,10 @@
       err.hidden = true;
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (submitButton.disabled) return; // Захист від подвійного надсилання.
       err.hidden = true;
       const selectedDelivery = shipping.value === 'courier' ? address : branch;
       const controls = [...fields.slice(0, 5), selectedDelivery];
@@ -202,22 +208,77 @@
         (failed[0] || agreement).focus();
         return;
       }
-      if (!items().length || items().some(i => !i.size)) {
+      const currentItems = items();
+      if (!currentItems.length || currentItems.some(i => !i.size)) {
         root.innerHTML = '<div class="checkout-card text-center"><h2 class="text-xl font-bold text-gray-900">Перевірте кошик</h2><p class="mt-2 text-gray-600">Кошик порожній або товар не має обраного розміру.</p><a href="cart.html" class="checkout-link-button">Повернутися до кошика</a></div>';
         return;
       }
-      // Поки немає серверного обробника: контакти не надсилаємо та не зберігаємо.
-      const confirmedCount = Shop.count();
-      const amount = total();
-      Shop.clear();
-      try { sessionStorage.removeItem(PROMO_KEY); } catch (storageError) { /* без сховища */ }
-      root.innerHTML = '<section class="checkout-card text-center checkout-success"><div class="checkout-success-icon" aria-hidden="true">✓</div>' +
-        '<h2 class="text-2xl font-bold text-gray-900 mt-4">Дані замовлення перевірено</h2>' +
-        '<p class="text-gray-600 mt-3">Товарів: <strong>' + confirmedCount + '</strong>.</p>' +
-        '<p class="text-gray-600 mt-2">Сума: <strong>' + money(amount) + '</strong>.</p>' +
-        '<p class="text-sm text-gray-500 mt-4">Замовлення сформовано лише у браузері. Надсилання продавцю та оплата поки не підключені.</p>' +
-        '<a href="catalog.html" class="checkout-link-button">Повернутися до покупок</a></section>';
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (!/^[a-z0-9]{7,30}$/i.test(ORDER_FORM_ID)) {
+        err.textContent = 'Надсилання замовлень поки не налаштоване. Потрібно додати Form ID.';
+        err.hidden = false;
+        return;
+      }
+
+      const value = (id) => document.getElementById(id).value.trim();
+      const courier = shipping.value === 'courier';
+      const orderTotal = total();
+      const orderCount = Shop.count();
+      const orderDetails = currentItems.map((item) => {
+        const entry = product(item.id);
+        return `${entry.name} | розмір ${item.size} | ${item.qty} шт. × ${money(entry.price)} = ${money(entry.price * item.qty)}`;
+      }).join('\n');
+      const selectedPayment = form.querySelector('input[name="payment"]:checked');
+      const payload = {
+        _subject: 'Нове замовлення — БрендUa',
+        name: value('first-name') + ' ' + value('last-name'),
+        email: value('email'),
+        phone: value('phone'),
+        'Спосіб доставки': courier ? 'Кур’єром за адресою' : 'Поштою до відділення',
+        'Місто': value('city'),
+        'Адреса / відділення': courier ? value('address') : value('branch'),
+        'Спосіб оплати': selectedPayment && selectedPayment.value === 'bank' ? 'За реквізитами' : 'При отриманні',
+        'Коментар': value('comment') || 'Немає',
+        'Товари та розміри': orderDetails,
+        'Кількість одиниць': String(orderCount),
+        'Вартість товарів': money(subtotal()),
+        'Знижка': money(discount()),
+        'Доставка': money(SHIP_FEE) + ' (орієнтовно)',
+        'Підсумкова сума': money(orderTotal)
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Надсилання…';
+      submitButton.setAttribute('aria-busy', 'true');
+      try {
+        const response = await fetch('https://formspree.io/f/' + ORDER_FORM_ID, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Помилка надсилання: HTTP ' + response.status);
+
+        // Лише після підтвердження прийняття заявки очищаємо кошик.
+        Shop.clear();
+        try { sessionStorage.removeItem(PROMO_KEY); } catch (storageError) { /* без сховища */ }
+        root.innerHTML = '<section class="checkout-card text-center checkout-success"><div class="checkout-success-icon" aria-hidden="true">✓</div>' +
+          '<h2 class="text-2xl font-bold text-gray-900 mt-4">Замовлення надіслано</h2>' +
+          '<p class="text-gray-600 mt-3">Товарів: <strong>' + orderCount + '</strong>.</p>' +
+          '<p class="text-gray-600 mt-2">Сума: <strong>' + money(orderTotal) + '</strong>.</p>' +
+          '<p class="text-sm text-gray-500 mt-4">Заявку прийнято. Оплату на сайті не здійснено.</p>' +
+          '<a href="catalog.html" class="checkout-link-button">Повернутися до покупок</a></section>';
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } catch (sendError) {
+        // Дані залишаються у формі, а товари — у кошику: можна спробувати ще раз.
+        err.textContent = 'Не вдалося надіслати замовлення. Перевірте з’єднання або налаштування форми й повторіть спробу. Кошик збережено.';
+        err.hidden = false;
+        err.focus?.();
+      } finally {
+        if (document.getElementById('checkout-form') === form) {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Підтвердити замовлення';
+          submitButton.removeAttribute('aria-busy');
+        }
+      }
     });
   }
   draw();
