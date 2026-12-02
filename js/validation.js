@@ -1,5 +1,5 @@
 /**
- * validation.js - Фінальний скрипт валідації та управління модальним вікном (Етапи 8–12)
+ * validation.js — валідація контактів, надсилання через Formspree та модальне підтвердження.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,6 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = document.getElementById('phone');
     const message = document.getElementById('message');
     const agreement = document.getElementById('agreement');
+    const topic = document.getElementById('topic');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitError = document.getElementById('formSubmitError');
+
+    // Та сама налаштована форма Formspree, що використовується для замовлень.
+    // Form ID — публічний ідентифікатор, не пароль.
+    const CONTACT_FORM_ID = 'mgakgvvd';
+    let isSubmitting = false;
 
     // Елементи модального вікна
     const successModal = document.getElementById('successModal');
@@ -217,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = '';
         document.removeEventListener('keydown', handleEscapeKey);
         form.reset();
+        clearSubmitError();
         
         // Скидаємо стани полів до базових
         [username, email, phone, message].forEach(input => {
@@ -245,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function attachFieldListeners(inputElement, validationFn) {
         if (!inputElement) return;
-        inputElement.addEventListener('input', () => validationFn(false));
+        inputElement.addEventListener('input', () => { validationFn(false); clearSubmitError(); });
         inputElement.addEventListener('blur', () => validationFn(false));
     }
 
@@ -259,11 +268,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // ОБРОБКА SUBMIT
+    // НАДСИЛАННЯ ЗВЕРНЕННЯ
     // ==========================================
+    function showSubmitError(text) {
+        if (!submitError) return;
+        submitError.textContent = text;
+        submitError.classList.remove('hidden');
+    }
 
-    form.addEventListener('submit', (event) => {
+    function clearSubmitError() {
+        if (!submitError) return;
+        submitError.textContent = '';
+        submitError.classList.add('hidden');
+    }
+
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (isSubmitting) return; // Запобігаємо повторному натисканню під час запиту.
+        clearSubmitError();
 
         const isNameValid = validateName(true);
         const isEmailValid = validateEmail(true);
@@ -271,10 +293,63 @@ document.addEventListener('DOMContentLoaded', () => {
         const isMessageValid = validateMessage(true);
         const isAgreementValid = validateAgreement();
 
-        const isFormValid = isNameValid && isEmailValid && isPhoneValid && isMessageValid && isAgreementValid;
+        if (!(isNameValid && isEmailValid && isPhoneValid && isMessageValid && isAgreementValid)) {
+            const firstInvalid = [username, email, phone, message, agreement].find(
+                field => field && field.getAttribute('aria-invalid') === 'true'
+            );
+            if (firstInvalid) firstInvalid.focus();
+            return;
+        }
 
-        if (isFormValid) {
+        const topicLabels = {
+            order: 'Замовлення',
+            size: 'Розмір',
+            return: 'Обмін і повернення',
+            other: 'Інше'
+        };
+        const selectedTopic = topicLabels[topic?.value] || 'Інше';
+
+        if (!/^[a-z0-9]{7,30}$/i.test(CONTACT_FORM_ID)) {
+            showSubmitError('Надсилання повідомлень поки не налаштовано.');
+            return;
+        }
+
+        const payload = {
+            _subject: 'Нове звернення з контактів — БрендUa',
+            name: username.value.trim(),
+            email: email.value.trim(),
+            phone: phone.value.trim(),
+            'Тема звернення': selectedTopic,
+            message: message.value.trim()
+        };
+
+        isSubmitting = true;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Надсилання…';
+            submitBtn.setAttribute('aria-busy', 'true');
+        }
+
+        try {
+            const response = await fetch('https://formspree.io/f/' + CONTACT_FORM_ID, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error('Formspree HTTP ' + response.status);
+
+            // Успіх показуємо лише після підтвердження прийняття повідомлення.
             openModal();
+        } catch (error) {
+            // Поля не очищаємо, щоб користувач міг повторити спробу.
+            showSubmitError('Не вдалося надіслати повідомлення. Перевірте інтернет-з’єднання та спробуйте ще раз.');
+        } finally {
+            isSubmitting = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Надіслати';
+                submitBtn.removeAttribute('aria-busy');
+            }
         }
     });
 });
